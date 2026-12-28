@@ -1797,14 +1797,16 @@ const printShiftReport = (shift: Shift) => {
         }
         * { box-sizing: border-box; }
         body {
-          width: 48mm;
-          max-width: 48mm;
+          width: 46mm;
+          max-width: 46mm;
           margin: 0 auto;
           padding: 0;
           color: #000;
           font-family: monospace;
           font-size: 10px;
           line-height: 1.5;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
         h2 {
           text-align: center;
@@ -1815,17 +1817,27 @@ const printShiftReport = (shift: Shift) => {
         p { margin: 6px 0; line-height: 1.5; overflow-wrap: anywhere; }
         hr { border: 0; border-top: 1px dashed #000; margin: 9px 0; }
         .line {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          gap: 1mm;
-          flex-wrap: wrap;
+          display: block;
+          width: 100%;
           padding: 5px 0;
           line-height: 1.5;
           border-bottom: 1px dashed #bbb;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
-        .line span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-        .line span:last-child { flex-shrink: 0; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
+        .line span {
+          display: block;
+          width: 100%;
+          max-width: 100%;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          text-align: left;
+        }
+        .line span:last-child {
+          margin-top: 2px;
+          font-weight: 600;
+        }
         .total { font-weight: bold; }
         .footer {
           margin-top: 18px;
