@@ -1378,20 +1378,24 @@ const closeShift = async () => {
           max-width: 54mm !important;
           margin: 0 auto !important;
           font-family: monospace !important;
-          font-size: 10px !important;
-          line-height: 1.35 !important;
+          font-size: 11px !important;
+          line-height: 1.5 !important;
           overflow-wrap: anywhere !important;
         }
         #receipt-print h2 {
-          font-size: 14px !important;
-          margin: 0 0 4px !important;
+          font-size: 16px !important;
+          line-height: 1.4 !important;
+          margin: 0 0 7px !important;
         }
         #receipt-print p {
-          margin: 3px 0 !important;
+          margin: 5px 0 !important;
+          line-height: 1.5 !important;
         }
         #receipt-print > div > div {
           gap: 2mm !important;
-          font-size: 9px !important;
+          font-size: 10px !important;
+          line-height: 1.5 !important;
+          margin: 7px 0 !important;
         }
         #receipt-print > div > div span:first-child {
           min-width: 0 !important;
@@ -1797,22 +1801,24 @@ const printShiftReport = (shift: Shift) => {
           padding: 2mm;
           color: #000;
           font-family: monospace;
-          font-size: 9px;
-          line-height: 1.35;
+          font-size: 10px;
+          line-height: 1.5;
         }
         h2 {
           text-align: center;
-          font-size: 12px;
-          margin: 0 0 8px;
+          font-size: 14px;
+          line-height: 1.4;
+          margin: 0 0 10px;
         }
-        p { margin: 4px 0; overflow-wrap: anywhere; }
-        hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
+        p { margin: 6px 0; line-height: 1.5; overflow-wrap: anywhere; }
+        hr { border: 0; border-top: 1px dashed #000; margin: 9px 0; }
         .line {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
           gap: 2mm;
-          padding: 3px 0;
+          padding: 5px 0;
+          line-height: 1.5;
           border-bottom: 1px dashed #bbb;
         }
         .line span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
