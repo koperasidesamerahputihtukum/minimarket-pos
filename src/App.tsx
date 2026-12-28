@@ -91,6 +91,15 @@ const buatSalt = () => {
 export default function App() {
   // LOGIN DAN MANAJEMEN PENGGUNA
   const [currentUser, setCurrentUser] = useState<User | null>(null)
+
+// PEMERIKSAAN HAK AKSES OWNER
+const requireOwnerAccess = () => {
+  if (currentUser?.role !== 'Owner') {
+    alert('Akses ditolak! Fitur ini hanya dapat digunakan oleh Owner.');
+    return false;
+  }
+  return true;
+};
   const [users, setUsers] = useState<User[]>([])
   const [isLogin, setIsLogin] = useState(false)
   // FORM LOGIN
@@ -287,6 +296,7 @@ useEffect(() => {
 
 // SIMPAN BIAYA OPERASIONAL
 const saveExpense = async () => {
+  if (!requireOwnerAccess()) return;
   const amount = Number(expenseForm.amount)
 
   if (!expenseForm.date || !expenseForm.description.trim() || amount <= 0) {
@@ -327,6 +337,7 @@ const saveExpense = async () => {
 
 // EDIT BIAYA OPERASIONAL
 const editExpense = (expense: OperationalExpense) => {
+  if (!requireOwnerAccess()) return;
   if (!expense.id) return
 
   setExpenseForm({
@@ -341,6 +352,7 @@ const editExpense = (expense: OperationalExpense) => {
 
 // HAPUS BIAYA OPERASIONAL
 const deleteExpense = async (id: number) => {
+    if (!requireOwnerAccess()) return;
   if (!confirm('Yakin ingin menghapus biaya operasional ini?')) return
 
   await db.operationalExpenses.delete(id)
@@ -1040,6 +1052,7 @@ const closeShift = async () => {
   }
 
   const saveProduct = async () => {
+    if (!requireOwnerAccess()) return;
     const buyPrice = Number(productForm.buyPrice)
     const sellPrice = Number(productForm.sellPrice)
     const stock = Number(productForm.stock)
@@ -1091,6 +1104,7 @@ const closeShift = async () => {
   }
 
   const editProduct = async (product: Product) => {
+    if (!requireOwnerAccess()) return;
     if (!product.id) return
 
     const name = prompt('Nama produk:', product.name)
@@ -1148,6 +1162,7 @@ const closeShift = async () => {
   }
 
   const deleteProduct = async (id?: number) => {
+    if (!requireOwnerAccess()) return;
     if (id === undefined) return
     if (!confirm('Hapus produk ini?')) return
 
@@ -1156,6 +1171,7 @@ const closeShift = async () => {
   }
 
   const saveCategory = async () => {
+    if (!requireOwnerAccess()) return;
     if (!categoryName.trim()) {
       alert('Nama kategori harus diisi!')
       return
@@ -1171,6 +1187,7 @@ const closeShift = async () => {
   }
 
   const deleteCategory = async (id?: number) => {
+    if (!requireOwnerAccess()) return;
     if (id === undefined) return
     if (!confirm('Hapus kategori ini?')) return
     await db.categories.delete(id)
@@ -1178,6 +1195,7 @@ const closeShift = async () => {
   }
 
   const saveSupplier = async () => {
+    if (!requireOwnerAccess()) return;
     if (!supplierForm.name.trim()) {
       alert('Nama supplier harus diisi!')
       return
@@ -1194,6 +1212,7 @@ const closeShift = async () => {
   }
 
   const deleteSupplier = async (id?: number) => {
+    if (!requireOwnerAccess()) return;
     if (id === undefined) return
     if (!confirm('Hapus supplier ini?')) return
     await db.suppliers.delete(id)
@@ -1201,6 +1220,7 @@ const closeShift = async () => {
   }
 
   const saveCustomer = async () => {
+    if (!requireOwnerAccess()) return;
     if (!customerForm.name.trim()) {
       alert('Nama pelanggan harus diisi!')
       return
@@ -1218,6 +1238,7 @@ const closeShift = async () => {
   }
 
   const deleteCustomer = async (id?: number) => {
+    if (!requireOwnerAccess()) return;
     if (id === undefined) return
     if (!confirm('Hapus pelanggan ini?')) return
     await db.customers.delete(id)
@@ -1225,6 +1246,7 @@ const closeShift = async () => {
   }
 
   const savePurchase = async () => {
+    if (!requireOwnerAccess()) return;
     const product = products.find(
       p => p.id === Number(purchaseProduct)
     )
@@ -1281,6 +1303,7 @@ const closeShift = async () => {
   }
 
   const adjustStock = async (product: Product) => {
+    if (!requireOwnerAccess()) return;
     if (!product.id) return
 
     const value = prompt(
