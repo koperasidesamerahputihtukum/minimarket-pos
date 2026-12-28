@@ -1369,6 +1369,45 @@ const closeShift = async () => {
     })
   }, [sales, reportStart, reportEnd])
 
+  // REKAP PENJUALAN PER KASIR DAN SHIFT
+  const cashierSalesReport = useMemo(() => {
+    const data = new Map<number, {
+      shiftId: number
+      cashierName: string
+      transactions: number
+      cashSales: number
+      nonCashSales: number
+      totalSales: number
+    }>()
+
+    filteredReportSales.forEach(sale => {
+      const shift = shifts.find(item => item.id === sale.shiftId)
+      const key = shift?.id ?? 0
+      const current = data.get(key) || {
+        shiftId: key,
+        cashierName: shift?.cashierName || 'Kasir tidak tercatat',
+        transactions: 0,
+        cashSales: 0,
+        nonCashSales: 0,
+        totalSales: 0
+      }
+
+      current.transactions += 1
+      current.totalSales += sale.total
+
+      if (sale.paymentMethod === 'Tunai') {
+        current.cashSales += sale.total
+      } else {
+        current.nonCashSales += sale.total
+      }
+
+      data.set(key, current)
+    })
+
+    return Array.from(data.values())
+      .sort((a, b) => a.cashierName.localeCompare(b.cashierName) || a.shiftId - b.shiftId)
+  }, [filteredReportSales, shifts])
+
   // TOTAL OMZET
   const reportRevenue = filteredReportSales.reduce(
     (total, sale) => total + sale.total,
@@ -3482,6 +3521,46 @@ if (!isLogin || !currentUser) {
     </div>
   )}
 </div>
+
+    {/* REKAP PENJUALAN PER KASIR */}
+    <div className="rounded-xl bg-white p-5 shadow-sm">
+      <h3 className="mb-4 text-lg font-bold">
+        Rekap Penjualan Per Kasir
+      </h3>
+
+      {cashierSalesReport.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          Belum ada transaksi kasir pada periode ini.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b bg-slate-50 text-left">
+                <th className="p-3">Nama Kasir</th>
+                <th className="p-3">Nomor Shift</th>
+                <th className="p-3 text-right">Transaksi</th>
+                <th className="p-3 text-right">Tunai</th>
+                <th className="p-3 text-right">Non-Tunai</th>
+                <th className="p-3 text-right">Total Penjualan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cashierSalesReport.map(item => (
+                <tr key={item.shiftId} className="border-b">
+                  <td className="p-3 font-medium">{item.cashierName}</td>
+                  <td className="p-3">{item.shiftId === 0 ? '-' : `#${item.shiftId}`}</td>
+                  <td className="p-3 text-right">{item.transactions}</td>
+                  <td className="p-3 text-right">{rupiah(item.cashSales)}</td>
+                  <td className="p-3 text-right">{rupiah(item.nonCashSales)}</td>
+                  <td className="p-3 text-right font-bold">{rupiah(item.totalSales)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
 
     <div className="rounded-xl bg-white p-5 shadow-sm">
       <h3 className="mb-4 text-lg font-bold">
