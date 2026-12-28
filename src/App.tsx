@@ -153,7 +153,7 @@ const [editingExpenseId, setEditingExpenseId] = useState<number | null>(null)
   const [discount, setDiscount] = useState('0')
   const [payment, setPayment] = useState('')
   const [paymentMethod, setPaymentMethod] =
-    useState<'Tunai' | 'Non-Tunai'>('Tunai')
+    useState<'Tunai' | 'QRIS' | 'Transfer' | 'Non-Tunai'>('Tunai')
 
   const [activePendingId, setActivePendingId] =
     useState<number | null>(null)
@@ -773,10 +773,20 @@ const closeShift = async () => {
       .filter(sale => sale.paymentMethod === 'Tunai')
       .reduce((total, sale) => total + sale.total, 0)
 
-    const nonCashSales = shiftSales
+    const qrisSales = shiftSales
+      .filter(sale => sale.paymentMethod === 'QRIS')
+      .reduce((total, sale) => total + sale.total, 0)
+
+    const transferSales = shiftSales
+      .filter(sale => sale.paymentMethod === 'Transfer')
+      .reduce((total, sale) => total + sale.total, 0)
+
+    // Transaksi Non-Tunai lama tetap dihitung agar riwayat lama tidak berubah.
+    const legacyNonCashSales = shiftSales
       .filter(sale => sale.paymentMethod === 'Non-Tunai')
       .reduce((total, sale) => total + sale.total, 0)
 
+    const nonCashSales = qrisSales + transferSales + legacyNonCashSales
     const totalSales = cashSales + nonCashSales
 
     // HITUNG HANYA BIAYA YANG TERKAIT DENGAN SHIFT INI
@@ -801,6 +811,9 @@ const closeShift = async () => {
       closedAt,
       closingCash: actualCash,
       cashSales,
+      qrisSales,
+      transferSales,
+      legacyNonCashSales,
       nonCashSales,
       totalSales,
       operationalExpenses: totalExpenses,
@@ -1380,7 +1393,9 @@ const closeShift = async () => {
       cashierName: string
       transactions: number
       cashSales: number
-      nonCashSales: number
+      qrisSales: number
+      transferSales: number
+      legacyNonCashSales: number
       totalSales: number
     }>()
 
@@ -1392,7 +1407,9 @@ const closeShift = async () => {
         cashierName: shift?.cashierName || 'Kasir tidak tercatat',
         transactions: 0,
         cashSales: 0,
-        nonCashSales: 0,
+        qrisSales: 0,
+        transferSales: 0,
+        legacyNonCashSales: 0,
         totalSales: 0
       }
 
@@ -1401,8 +1418,12 @@ const closeShift = async () => {
 
       if (sale.paymentMethod === 'Tunai') {
         current.cashSales += sale.total
+      } else if (sale.paymentMethod === 'QRIS') {
+        current.qrisSales += sale.total
+      } else if (sale.paymentMethod === 'Transfer') {
+        current.transferSales += sale.total
       } else {
-        current.nonCashSales += sale.total
+        current.legacyNonCashSales += sale.total
       }
 
       data.set(key, current)
@@ -1737,7 +1758,9 @@ const printShiftReport = (shift: Shift) => {
 
       <div class="line"><span>Modal Awal</span><span>${rupiah(shift.openingCash)}</span></div>
       <div class="line"><span>Penjualan Tunai</span><span>${rupiah(shift.cashSales || 0)}</span></div>
-      <div class="line"><span>Penjualan Non-Tunai</span><span>${rupiah(shift.nonCashSales || 0)}</span></div>
+      <div class="line"><span>Penjualan QRIS</span><span>${rupiah(shift.qrisSales || 0)}</span></div>
+      <div class="line"><span>Penjualan Transfer</span><span>${rupiah(shift.transferSales || 0)}</span></div>
+      <div class="line"><span>Non-Tunai Transaksi Lama</span><span>${rupiah(shift.legacyNonCashSales || 0)}</span></div>
       <div class="line total"><span>Total Penjualan</span><span>${rupiah(shift.totalSales || 0)}</span></div>
       <div class="line"><span>Biaya Operasional</span><span>${rupiah(shift.operationalExpenses || 0)}</span></div>
       <div class="line"><span>Kas Seharusnya</span><span>${rupiah(shift.expectedCash || 0)}</span></div>
@@ -2472,7 +2495,7 @@ if (!isLogin || !currentUser) {
                           <label className="mb-2 block text-sm">
                             Metode Pembayaran
                           </label>
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-3 gap-2">
                             <button
                               onClick={() => setPaymentMethod('Tunai')}
                               className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm ${
@@ -2484,14 +2507,24 @@ if (!isLogin || !currentUser) {
                               <Banknote size={18} /> Tunai
                             </button>
                             <button
-                              onClick={() => setPaymentMethod('Non-Tunai')}
+                              onClick={() => setPaymentMethod('QRIS')}
                               className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm ${
-                                paymentMethod === 'Non-Tunai'
+                                paymentMethod === 'QRIS'
                                   ? 'border-blue-600 bg-blue-50 text-blue-700'
                                   : ''
                               }`}
                             >
-                              <CreditCard size={18} /> Non-Tunai
+                              <CreditCard size={18} /> QRIS
+                            </button>
+                            <button
+                              onClick={() => setPaymentMethod('Transfer')}
+                              className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm ${
+                                paymentMethod === 'Transfer'
+                                  ? 'border-blue-600 bg-blue-50 text-blue-700'
+                                  : ''
+                              }`}
+                            >
+                              <CreditCard size={18} /> Transfer
                             </button>
                           </div>
                         </div>
@@ -3545,7 +3578,9 @@ if (!isLogin || !currentUser) {
                 <th className="p-3">Nomor Shift</th>
                 <th className="p-3 text-right">Transaksi</th>
                 <th className="p-3 text-right">Tunai</th>
-                <th className="p-3 text-right">Non-Tunai</th>
+                <th className="p-3 text-right">QRIS</th>
+                <th className="p-3 text-right">Transfer</th>
+                <th className="p-3 text-right">Transaksi Lama</th>
                 <th className="p-3 text-right">Total Penjualan</th>
               </tr>
             </thead>
@@ -3556,7 +3591,9 @@ if (!isLogin || !currentUser) {
                   <td className="p-3">{item.shiftId === 0 ? '-' : `#${item.shiftId}`}</td>
                   <td className="p-3 text-right">{item.transactions}</td>
                   <td className="p-3 text-right">{rupiah(item.cashSales)}</td>
-                  <td className="p-3 text-right">{rupiah(item.nonCashSales)}</td>
+                  <td className="p-3 text-right">{rupiah(item.qrisSales)}</td>
+                  <td className="p-3 text-right">{rupiah(item.transferSales)}</td>
+                  <td className="p-3 text-right">{rupiah(item.legacyNonCashSales)}</td>
                   <td className="p-3 text-right font-bold">{rupiah(item.totalSales)}</td>
                 </tr>
               ))}
@@ -4029,11 +4066,27 @@ if (!isLogin || !currentUser) {
                 </div>
 
                 <div>
-                  <p className="text-slate-500">Penjualan Non-Tunai</p>
+                  <p className="text-slate-500">Penjualan QRIS</p>
                   <p className="font-medium">
-                    {rupiah(shift.nonCashSales || 0)}
+                    {rupiah(shift.qrisSales || 0)}
                   </p>
                 </div>
+
+                <div>
+                  <p className="text-slate-500">Penjualan Transfer</p>
+                  <p className="font-medium">
+                    {rupiah(shift.transferSales || 0)}
+                  </p>
+                </div>
+
+                {(shift.legacyNonCashSales || 0) > 0 && (
+                  <div>
+                    <p className="text-slate-500">Non-Tunai Transaksi Lama</p>
+                    <p className="font-medium">
+                      {rupiah(shift.legacyNonCashSales || 0)}
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <p className="text-slate-500">Total Penjualan</p>
