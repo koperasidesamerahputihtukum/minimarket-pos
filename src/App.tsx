@@ -269,6 +269,22 @@ useEffect(() => {
   void initializeApp()
 }, [])
 
+// BATASI MENU KHUSUS KASIR
+useEffect(() => {
+  if (
+    currentUser?.role === 'Cashier' &&
+    ![
+      'Dashboard',
+      'Open Shift',
+      'Close Shift',
+      'Kasir / POS',
+      'Transaksi Sementara'
+    ].includes(activeMenu)
+  ) {
+    setActiveMenu('Dashboard')
+  }
+}, [currentUser, activeMenu])
+
 // SIMPAN BIAYA OPERASIONAL
 const saveExpense = async () => {
   const amount = Number(expenseForm.amount)
@@ -1871,7 +1887,16 @@ if (!isLogin || !currentUser) {
 
           <nav className="space-y-1 p-3">
             {menus
-              .filter(menu => menu.name !== 'Pengaturan Pengguna' || currentUser?.role === 'Owner')
+              .filter(menu =>
+                currentUser?.role === 'Owner' ||
+                [
+                  'Dashboard',
+                  'Open Shift',
+                  'Close Shift',
+                  'Kasir / POS',
+                  'Transaksi Sementara'
+                ].includes(menu.name)
+              )
               .map(menu => {
               const Icon = menu.icon
 
@@ -1940,8 +1965,61 @@ if (!isLogin || !currentUser) {
 
           <div className="p-5 md:p-8">
 
+            {/* DASHBOARD KASIR */}
+            {activeMenu === 'Dashboard' && currentUser?.role === 'Cashier' && (
+              <div className="space-y-5">
+                <div className="rounded-xl bg-white p-6 shadow-sm">
+                  <h3 className="text-2xl font-bold">
+                    Selamat datang, {currentUser.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">Dashboard Kasir</p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="rounded-xl bg-white p-5 shadow-sm">
+                    <p className="text-sm text-slate-500">Status Shift Anda</p>
+                    <p className={`mt-2 text-xl font-bold ${activeShift?.cashierName === currentUser.name ? 'text-green-600' : 'text-orange-600'}`}>
+                      {activeShift?.cashierName === currentUser.name ? 'Aktif' : 'Belum Dibuka'}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {activeShift?.cashierName === currentUser.name
+                        ? 'Shift sedang berjalan'
+                        : 'Silakan buka shift untuk mulai bekerja'}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-white p-5 shadow-sm">
+                    <p className="text-sm text-slate-500">Transaksi Shift Ini</p>
+                    <p className="mt-2 text-2xl font-bold text-blue-700">
+                      {activeShift?.cashierName === currentUser.name
+                        ? sales.filter(sale => sale.shiftId === activeShift.id).length
+                        : 0}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-white p-5 shadow-sm">
+                  <h4 className="mb-3 font-semibold">Menu Cepat</h4>
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      onClick={() => setActiveMenu('Kasir / POS')}
+                      className="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
+                    >
+                      Buka Kasir / POS
+                    </button>
+                    <button
+                      onClick={() => setActiveMenu(activeShift?.cashierName === currentUser.name ? 'Close Shift' : 'Open Shift')}
+                      className="rounded-lg border px-4 py-3 font-semibold hover:bg-slate-50"
+                    >
+                      {activeShift?.cashierName === currentUser.name ? 'Tutup Shift' : 'Buka Shift'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* DASHBOARD */}
-            {activeMenu === 'Dashboard' && (
+            {activeMenu === 'Dashboard' && currentUser?.role === 'Owner' && (
               <div className="space-y-6">
                 <div>
                   <h3 className="text-2xl font-bold">Dashboard</h3>
