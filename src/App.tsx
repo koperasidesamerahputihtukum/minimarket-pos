@@ -1908,7 +1908,7 @@ if (!isLogin || !currentUser) {
 
   return (
     
-    <div className="min-h-screen bg-slate-100 text-slate-800">
+    <div className="h-screen overflow-hidden bg-slate-100 text-slate-800">
       
 <style>{`
   @media print {
@@ -1969,8 +1969,8 @@ if (!isLogin || !currentUser) {
 `}</style>
 
 
-      <div className="flex min-h-screen">
-        <aside className="no-print hidden w-64 shrink-0 bg-slate-900 text-white md:block">
+      <div className="flex h-full min-h-0 overflow-hidden">
+        <aside className="no-print hidden h-full w-64 shrink-0 overflow-y-auto bg-slate-900 text-white md:block">
           <div className="border-b border-slate-700 p-6">
             <h1 className="text-xl font-bold">MINIMARKET POS</h1>
             <p className="mt-1 text-xs text-slate-400">
@@ -2021,8 +2021,8 @@ if (!isLogin || !currentUser) {
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1">
-          <header className="no-print flex items-center justify-between bg-white px-5 py-4 shadow-sm md:px-8">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <header className="no-print flex shrink-0 items-center justify-between bg-white px-5 py-4 shadow-sm md:px-8">
             <div>
               <h2 className="text-xl font-bold">{activeMenu}</h2>
               <p className="text-xs text-slate-500">
@@ -2056,7 +2056,7 @@ if (!isLogin || !currentUser) {
             </div>
           )}
 
-          <div className="p-5 md:p-8">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
 
             {/* DASHBOARD KASIR */}
             {activeMenu === 'Dashboard' && currentUser?.role === 'Cashier' && (
