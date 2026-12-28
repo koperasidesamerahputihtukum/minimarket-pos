@@ -1346,7 +1346,73 @@ const closeShift = async () => {
     await loadData()
   }
 
-  const printReceipt = () => window.print()
+  const printReceipt = () => {
+    const printStyle = document.createElement('style')
+    printStyle.id = 'thermal-58mm-print-style'
+    printStyle.textContent = `
+      @page {
+        size: 58mm auto;
+        margin: 0;
+      }
+      @media print {
+        html, body {
+          width: 58mm !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        #receipt-print {
+          display: block !important;
+          position: absolute !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 58mm !important;
+          max-width: 58mm !important;
+          margin: 0 !important;
+          padding: 2mm !important;
+          box-sizing: border-box !important;
+          color: #000 !important;
+          background: #fff !important;
+        }
+        #receipt-print > div {
+          width: 100% !important;
+          max-width: 54mm !important;
+          margin: 0 auto !important;
+          font-family: monospace !important;
+          font-size: 10px !important;
+          line-height: 1.35 !important;
+          overflow-wrap: anywhere !important;
+        }
+        #receipt-print h2 {
+          font-size: 14px !important;
+          margin: 0 0 4px !important;
+        }
+        #receipt-print p {
+          margin: 3px 0 !important;
+        }
+        #receipt-print > div > div {
+          gap: 2mm !important;
+          font-size: 9px !important;
+        }
+        #receipt-print > div > div span:first-child {
+          min-width: 0 !important;
+          flex: 1 !important;
+          overflow-wrap: anywhere !important;
+        }
+        #receipt-print > div > div span:last-child {
+          flex-shrink: 0 !important;
+          text-align: right !important;
+        }
+      }
+    `
+    document.head.appendChild(printStyle)
+
+    const cleanup = () => {
+      printStyle.remove()
+      window.removeEventListener('afterprint', cleanup)
+    }
+    window.addEventListener('afterprint', cleanup)
+    window.print()
+  }
 
   const totalPenjualan = sales.reduce(
     (total, sale) => total + sale.total,
@@ -1720,31 +1786,46 @@ const printShiftReport = (shift: Shift) => {
     <head>
       <title>Laporan Shift #${shift.id}</title>
       <style>
-        body {
-          font-family: Arial, sans-serif;
-          padding: 25px;
-          color: #222;
+        @page {
+          size: 58mm auto;
+          margin: 0;
         }
-        h2 { text-align: center; }
+        * { box-sizing: border-box; }
+        body {
+          width: 58mm;
+          margin: 0;
+          padding: 2mm;
+          color: #000;
+          font-family: monospace;
+          font-size: 9px;
+          line-height: 1.35;
+        }
+        h2 {
+          text-align: center;
+          font-size: 12px;
+          margin: 0 0 8px;
+        }
+        p { margin: 4px 0; overflow-wrap: anywhere; }
+        hr { border: 0; border-top: 1px dashed #000; margin: 7px 0; }
         .line {
           display: flex;
           justify-content: space-between;
-          padding: 9px 0;
-          border-bottom: 1px solid #ddd;
+          align-items: flex-start;
+          gap: 2mm;
+          padding: 3px 0;
+          border-bottom: 1px dashed #bbb;
         }
-        .total {
-          font-weight: bold;
-          font-size: 18px;
-        }
+        .line span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .line span:last-child { flex-shrink: 0; text-align: right; }
+        .total { font-weight: bold; }
         .footer {
-          margin-top: 40px;
-          display: flex;
-          justify-content: space-between;
+          margin-top: 18px;
+          display: block;
           text-align: center;
+          line-height: 1.6;
         }
-        @media print {
-          button { display: none; }
-        }
+        .footer > div { margin-bottom: 12px; }
+        @media print { button { display: none; } }
       </style>
     </head>
     <body>
