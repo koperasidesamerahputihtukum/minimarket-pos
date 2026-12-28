@@ -1368,14 +1368,14 @@ const closeShift = async () => {
           width: 58mm !important;
           max-width: 58mm !important;
           margin: 0 !important;
-          padding: 2mm !important;
+          padding: 0 !important;
           box-sizing: border-box !important;
           color: #000 !important;
           background: #fff !important;
         }
         #receipt-print > div {
-          width: 100% !important;
-          max-width: 54mm !important;
+          width: 48mm !important;
+          max-width: 48mm !important;
           margin: 0 auto !important;
           font-family: monospace !important;
           font-size: 11px !important;
@@ -1392,8 +1392,9 @@ const closeShift = async () => {
           line-height: 1.5 !important;
         }
         #receipt-print > div > div {
-          gap: 2mm !important;
+          gap: 1mm !important;
           font-size: 10px !important;
+          flex-wrap: wrap !important;
           line-height: 1.5 !important;
           margin: 7px 0 !important;
         }
@@ -1796,9 +1797,10 @@ const printShiftReport = (shift: Shift) => {
         }
         * { box-sizing: border-box; }
         body {
-          width: 58mm;
-          margin: 0;
-          padding: 2mm;
+          width: 48mm;
+          max-width: 48mm;
+          margin: 0 auto;
+          padding: 0;
           color: #000;
           font-family: monospace;
           font-size: 10px;
@@ -1816,13 +1818,14 @@ const printShiftReport = (shift: Shift) => {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
-          gap: 2mm;
+          gap: 1mm;
+          flex-wrap: wrap;
           padding: 5px 0;
           line-height: 1.5;
           border-bottom: 1px dashed #bbb;
         }
         .line span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-        .line span:last-child { flex-shrink: 0; text-align: right; }
+        .line span:last-child { flex-shrink: 0; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
         .total { font-weight: bold; }
         .footer {
           margin-top: 18px;
