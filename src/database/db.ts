@@ -91,6 +91,7 @@ export interface OperationalExpense {
   category: string
   description: string
   amount: number
+  shiftId?: number
 }
 
 export interface Shift {
