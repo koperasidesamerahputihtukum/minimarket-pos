@@ -69,7 +69,7 @@ export interface Sale {
   total: number
   payment: number
   change: number
-  paymentMethod: 'Tunai' | 'Non-Tunai'
+  paymentMethod: 'Tunai' | 'QRIS' | 'Transfer' | 'Non-Tunai'
   shiftId?: number
 }
 
@@ -105,6 +105,9 @@ export interface Shift {
   closingCash?: number
 
   cashSales?: number
+  qrisSales?: number
+  transferSales?: number
+  legacyNonCashSales?: number
   nonCashSales?: number
   totalSales?: number
   operationalExpenses?: number
