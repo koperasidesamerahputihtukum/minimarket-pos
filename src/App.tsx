@@ -304,11 +304,18 @@ const saveExpense = async () => {
     return
   }
 
+  const existingExpense = editingExpenseId !== null
+    ? await db.operationalExpenses.get(editingExpenseId)
+    : undefined
+
   const expenseData: OperationalExpense = {
     date: expenseForm.date,
     category: expenseForm.category,
     description: expenseForm.description.trim(),
-    amount
+    amount,
+    shiftId: existingExpense?.shiftId ?? (
+      activeShift?.status === 'Open' ? activeShift.id : undefined
+    )
   }
 
   try {
@@ -772,13 +779,10 @@ const closeShift = async () => {
 
     const totalSales = cashSales + nonCashSales
 
-    // HITUNG BIAYA OPERASIONAL
-    const shiftStartDate = activeShift.openedAt.slice(0, 10)
-    const shiftEndDate = closedAt.slice(0, 10)
-
+    // HITUNG HANYA BIAYA YANG TERKAIT DENGAN SHIFT INI
     const shiftExpenses = await db.operationalExpenses
-      .where('date')
-      .between(shiftStartDate, shiftEndDate, true, true)
+      .where('shiftId')
+      .equals(activeShift.id)
       .toArray()
 
     const totalExpenses = shiftExpenses.reduce(
