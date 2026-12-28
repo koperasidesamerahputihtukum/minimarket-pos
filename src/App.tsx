@@ -687,6 +687,7 @@ const openShift = async () => {
 
   try {
     const newShift: Shift = {
+      cashierUserId: currentUser?.id,
       cashierName: cashierName.trim(),
       openedAt: new Date().toISOString(),
       openingCash: cash,
@@ -727,12 +728,15 @@ const closeShift = async () => {
     return
   }
 
-  if (
-    currentUser?.role === 'Cashier' &&
-    activeShift.cashierName !== currentUser.name
-  ) {
-    alert('Anda hanya dapat menutup shift milik Anda sendiri!')
-    return
+  if (currentUser?.role === 'Cashier') {
+    const isOwnShift = activeShift.cashierUserId !== undefined
+      ? activeShift.cashierUserId === currentUser.id
+      : activeShift.cashierName === currentUser.name
+
+    if (!isOwnShift) {
+      alert('Anda hanya dapat menutup shift milik Anda sendiri!')
+      return
+    }
   }
 
   if (closingCash.trim() === '') {
