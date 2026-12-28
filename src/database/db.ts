@@ -95,6 +95,7 @@ export interface OperationalExpense {
 
 export interface Shift {
   id?: number
+  cashierUserId?: number
   cashierName: string
   openedAt: string
   openingCash: number
