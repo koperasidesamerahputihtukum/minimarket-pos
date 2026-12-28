@@ -1799,7 +1799,7 @@ const printShiftReport = (shift: Shift) => {
         body {
           width: 46mm;
           max-width: 46mm;
-          margin: 0 0 0 6mm;
+          margin: 0 0 0 8mm;
           padding: 0;
           color: #000;
           font-family: monospace;
