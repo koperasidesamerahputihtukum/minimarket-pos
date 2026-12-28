@@ -780,10 +780,10 @@ const closeShift = async () => {
     const totalSales = cashSales + nonCashSales
 
     // HITUNG HANYA BIAYA YANG TERKAIT DENGAN SHIFT INI
-    const shiftExpenses = await db.operationalExpenses
-      .where('shiftId')
-      .equals(activeShift.id)
-      .toArray()
+    const allExpenses = await db.operationalExpenses.toArray()
+    const shiftExpenses = allExpenses.filter(
+      expense => expense.shiftId === activeShift.id
+    )
 
     const totalExpenses = shiftExpenses.reduce(
       (total, expense) => total + expense.amount,
