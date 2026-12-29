@@ -1401,22 +1401,29 @@ const closeShift = async () => {
           max-width: 48mm !important;
           margin: 0 auto !important;
           font-family: monospace !important;
-          font-size: 11px !important;
-          line-height: 1.5 !important;
+          font-size: 9px !important;
+          line-height: 1.2 !important;
           overflow-wrap: anywhere !important;
         }
         #receipt-print h2 {
-          font-size: 16px !important;
-          line-height: 1.4 !important;
-          margin: 0 0 7px !important;
+          font-size: 12px !important;
+          line-height: 1.2 !important;
+          margin: 0 0 3px !important;
+          text-align: center !important;
         }
         #receipt-print p {
-          margin: 5px 0 !important;
-          line-height: 1.5 !important;
+          margin: 2px 0 !important;
+          line-height: 1.2 !important;
+        }
+        #receipt-print img {
+          display: block !important;
+          margin-left: auto !important;
+          margin-right: auto !important;
         }
         #receipt-print > div > div {
-          gap: 1mm !important;
-          font-size: 10px !important;
+          gap: 0.5mm !important;
+          margin: 2px 0 !important;
+          font-size: 9px !important;
           flex-wrap: wrap !important;
           line-height: 1.5 !important;
           margin: 7px 0 !important;
@@ -1826,8 +1833,8 @@ const printShiftReport = (shift: Shift) => {
           padding: 0;
           color: #000;
           font-family: monospace;
-          font-size: 10px;
-          line-height: 1.5;
+          font-size: 9px;
+          line-height: 1.2;
           overflow-wrap: anywhere;
           word-break: break-word;
         }
@@ -1842,8 +1849,8 @@ const printShiftReport = (shift: Shift) => {
         .line {
           display: block;
           width: 100%;
-          padding: 5px 0;
-          line-height: 1.5;
+          padding: 2px 0;
+          line-height: 1.2;
           border-bottom: 1px dashed #bbb;
           overflow-wrap: anywhere;
           word-break: break-word;
@@ -1868,7 +1875,7 @@ const printShiftReport = (shift: Shift) => {
           text-align: center;
           line-height: 1.6;
         }
-        .footer > div { margin-bottom: 12px; }
+        .footer > div { margin-bottom: 6px; }
         @media print { button { display: none; } }
       </style>
     </head>
@@ -4558,10 +4565,12 @@ if (!isLogin || !currentUser) {
             maxWidth: '300px',
             margin: '0 auto',
             fontFamily: 'monospace',
-            fontSize: '12px'
+            fontSize: '10px',
+            lineHeight: 1.2,
+            textAlign: 'center'
           }}>
-            {storeSettings.logo && <div style={{ textAlign: 'center', marginBottom: '6px' }}><img src={storeSettings.logo} alt="Logo usaha" style={{ maxWidth: '100px', maxHeight: '55px', objectFit: 'contain' }} /></div>}
-<h2 style={{ textAlign: 'center', fontSize: '17px' }}>{storeSettings.businessName || 'MINIMARKET POS'}</h2>
+            {storeSettings.logo && <div style={{ textAlign: 'center', marginBottom: '6px' }}><img src={storeSettings.logo} alt="Logo usaha" style={{ maxWidth: '72px', maxHeight: '40px', objectFit: 'contain' }} /></div>}
+<h2 style={{ textAlign: 'center', fontSize: '12px', margin: '2px 0' }}>{storeSettings.businessName || 'MINIMARKET POS'}</h2>
 {storeSettings.address && <p style={{ textAlign: 'center' }}>{storeSettings.address}</p>}
 {storeSettings.phone && <p style={{ textAlign: 'center' }}>Telp: {storeSettings.phone}</p>}
 {storeSettings.email && <p style={{ textAlign: 'center' }}>{storeSettings.email}</p>}
@@ -4576,7 +4585,7 @@ if (!isLogin || !currentUser) {
               <div key={index} style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                margin: '6px 0'
+                margin: '2px 0'
               }}>
                 <span>
                   {item.productName} x{item.quantity}
