@@ -1425,8 +1425,8 @@ const closeShift = async () => {
           margin: 2px 0 !important;
           font-size: 9px !important;
           flex-wrap: wrap !important;
-          line-height: 1.5 !important;
-          margin: 7px 0 !important;
+          line-height: 1.2 !important;
+          margin: 2px 0 !important;
         }
         #receipt-print > div > div span:first-child {
           min-width: 0 !important;
@@ -4567,7 +4567,7 @@ if (!isLogin || !currentUser) {
             fontFamily: 'monospace',
             fontSize: '10px',
             lineHeight: 1.2,
-            textAlign: 'center'
+            textAlign: 'left'
           }}>
             {storeSettings.logo && <div style={{ textAlign: 'center', marginBottom: '6px' }}><img src={storeSettings.logo} alt="Logo usaha" style={{ maxWidth: '72px', maxHeight: '40px', objectFit: 'contain' }} /></div>}
 <h2 style={{ textAlign: 'center', fontSize: '12px', margin: '2px 0' }}>{storeSettings.businessName || 'MINIMARKET POS'}</h2>
