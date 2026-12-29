@@ -129,6 +129,16 @@ export interface User {
   createdAt: string
 }
 
+export interface StoreSettings {
+  id?: number
+  businessName: string
+  address: string
+  phone: string
+  email: string
+  footer: string
+  logo: string
+}
+
 class MinimarketDatabase extends Dexie {
   products!: Table<Product, number>
   categories!: Table<Category, number>
@@ -140,6 +150,7 @@ class MinimarketDatabase extends Dexie {
   operationalExpenses!: Table<OperationalExpense, number>
   shifts!: Table<Shift, number>
   users!: Table<User, number>
+  settings!: Table<StoreSettings, number>
 
   constructor() {
     super('MinimarketPOS')
@@ -239,6 +250,19 @@ this.version(11).stores({
   users: '++id, &username, role, active'
 })
 
+    this.version(12).stores({
+      products: '++id, barcode, name, category',
+      categories: '++id, &name',
+      purchases: '++id, &invoiceNumber, date, supplierName',
+      suppliers: '++id, &name',
+      customers: '++id, name, phone',
+      sales: '++id, &invoiceNumber, date, customerName, shiftId',
+      pendingSales: '++id, &invoiceNumber, date, customerName',
+      operationalExpenses: '++id, date, category',
+      shifts: '++id, status, openedAt, closedAt',
+      users: '++id, &username, role, active',
+      settings: '++id'
+    })
   }
 }
 
