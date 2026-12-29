@@ -191,6 +191,7 @@ const [editingExpenseId, setEditingExpenseId] = useState<number | null>(null)
   const [showPaymentConfirmation, setShowPaymentConfirmation] =
     useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [storeSettings, setStoreSettings] = useState({ id: 1, businessName: 'MINIMARKET POS', address: '', phone: '', email: '', footer: 'Terima kasih telah berbelanja', logo: '' })
 
 
   // PESAN NOTIFIKASI
@@ -257,6 +258,8 @@ const loadData = async () => {
   )
 
   setActiveShift(currentOpenShift || null)
+  const savedSettings = await db.settings.get(1)
+  if (savedSettings) setStoreSettings(savedSettings)
 }
 
 // PERIKSA SETUP OWNER DAN MUAT DATA
@@ -1344,6 +1347,26 @@ const closeShift = async () => {
 
     await db.products.update(product.id, { stock: newStock })
     await loadData()
+  }
+
+  const saveStoreSettings = async () => {
+    if (!requireOwnerAccess()) return
+    try {
+      await db.settings.put({ ...storeSettings, id: 1 })
+      showMessage('Identitas usaha berhasil disimpan!')
+    } catch (error) {
+      console.error(error)
+      alert('Gagal menyimpan identitas usaha.')
+    }
+  }
+
+  const handleStoreLogo = (file?: File) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { alert('Pilih file gambar untuk logo.'); return }
+    if (file.size > 1024 * 1024) { alert('Ukuran logo maksimal 1 MB.'); return }
+    const reader = new FileReader()
+    reader.onload = () => setStoreSettings(current => ({ ...current, logo: String(reader.result || '') }))
+    reader.readAsDataURL(file)
   }
 
   const printReceipt = () => {
@@ -4343,23 +4366,21 @@ if (!isLogin || !currentUser) {
             )}
 
             {/* PENGATURAN */}
-            {activeMenu === 'Pengaturan' && (
-              <div className="rounded-xl bg-white p-6 shadow-sm">
-                <h3 className="mb-3 font-bold">Pengaturan Aplikasi</h3>
-                <p className="text-sm text-slate-600">
-                  Aplikasi Minimarket POS menggunakan penyimpanan lokal
-                  browser (IndexedDB). Data tersimpan di perangkat ini
-                  dan dapat digunakan tanpa koneksi internet.
-                </p>
-                <div className="mt-5 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
-                  Jangan menghapus data situs/browser jika ingin
-                  mempertahankan data produk dan transaksi.
+            {activeMenu === 'Pengaturan' && currentUser.role === 'Owner' && (
+              <div className="space-y-5 rounded-xl bg-white p-6 shadow-sm">
+                <div><h3 className="mb-1 text-lg font-bold">Identitas Usaha & Kop Struk</h3><p className="text-sm text-slate-500">Informasi ini tampil pada struk penjualan.</p></div>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <label className="text-sm font-medium">Nama usaha<input value={storeSettings.businessName} onChange={e => setStoreSettings(v => ({...v,businessName:e.target.value}))} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="text-sm font-medium">Nomor telepon<input value={storeSettings.phone} onChange={e => setStoreSettings(v => ({...v,phone:e.target.value}))} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="text-sm font-medium md:col-span-2">Alamat usaha<textarea value={storeSettings.address} onChange={e => setStoreSettings(v => ({...v,address:e.target.value}))} className="mt-1 w-full rounded-lg border p-3" rows={2} /></label>
+                  <label className="text-sm font-medium">Email<input value={storeSettings.email} onChange={e => setStoreSettings(v => ({...v,email:e.target.value}))} className="mt-1 w-full rounded-lg border p-3" /></label>
+                  <label className="text-sm font-medium">Pesan bawah struk<input value={storeSettings.footer} onChange={e => setStoreSettings(v => ({...v,footer:e.target.value}))} className="mt-1 w-full rounded-lg border p-3" /></label>
                 </div>
-                <div className="mt-3 rounded-lg bg-orange-50 p-4 text-sm text-orange-800">
-                  Transaksi sementara juga tersimpan di perangkat dan
-                  tetap ada setelah aplikasi ditutup atau komputer dimatikan,
-                  sampai transaksi dibatalkan atau pembayarannya dikonfirmasi.
+                <div className="rounded-lg border p-4"><label className="block text-sm font-medium">Logo usaha (gambar, maksimal 1 MB)</label><input type="file" accept="image/*" onChange={e => handleStoreLogo(e.target.files?.[0])} className="mt-2 block w-full text-sm" />
+                  {storeSettings.logo && <div className="mt-3 flex items-center gap-3"><img src={storeSettings.logo} alt="Logo usaha" className="h-16 w-16 rounded border object-contain p-1" /><button onClick={() => setStoreSettings(v => ({...v,logo:''}))} className="rounded-lg border px-3 py-2 text-sm">Hapus logo</button></div>}
                 </div>
+                <button onClick={saveStoreSettings} className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white">Simpan Identitas Usaha</button>
+                <p className="text-xs text-slate-500">Data tersimpan di browser/perangkat ini. Jangan hapus data situs agar data usaha dan transaksi tetap aman.</p>
               </div>
             )}
           </div>
@@ -4539,10 +4560,12 @@ if (!isLogin || !currentUser) {
             fontFamily: 'monospace',
             fontSize: '12px'
           }}>
-            <h2 style={{ textAlign: 'center', fontSize: '17px' }}>
-              MINIMARKET POS
-            </h2>
-            <p style={{ textAlign: 'center' }}>Struk Pembelian</p>
+            {storeSettings.logo && <div style={{ textAlign: 'center', marginBottom: '6px' }}><img src={storeSettings.logo} alt="Logo usaha" style={{ maxWidth: '100px', maxHeight: '55px', objectFit: 'contain' }} /></div>}
+<h2 style={{ textAlign: 'center', fontSize: '17px' }}>{storeSettings.businessName || 'MINIMARKET POS'}</h2>
+{storeSettings.address && <p style={{ textAlign: 'center' }}>{storeSettings.address}</p>}
+{storeSettings.phone && <p style={{ textAlign: 'center' }}>Telp: {storeSettings.phone}</p>}
+{storeSettings.email && <p style={{ textAlign: 'center' }}>{storeSettings.email}</p>}
+<p style={{ textAlign: 'center' }}>Struk Pembelian</p>
             <hr />
             <p>Invoice: {selectedSale.invoiceNumber}</p>
             <p>{formatTanggal(selectedSale.date)}</p>
@@ -4571,7 +4594,7 @@ if (!isLogin || !currentUser) {
             <p>Metode: {selectedSale.paymentMethod}</p>
             <hr />
             <p style={{ textAlign: 'center' }}>
-              Terima kasih telah berbelanja
+              {storeSettings.footer || 'Terima kasih telah berbelanja'}
             </p>
           </div>
         </div>
