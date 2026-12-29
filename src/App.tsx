@@ -1081,6 +1081,11 @@ const closeShift = async () => {
     const sellPrice = Number(productForm.sellPrice)
     const stock = Number(productForm.stock)
 
+    if (!categories.some(category => category.name === productForm.category)) {
+      alert('Pilih kategori produk yang tersedia. Tambahkan kategori terlebih dahulu jika belum ada!')
+      return
+    }
+
     if (
       !productForm.name.trim() ||
       !productForm.barcode.trim() ||
@@ -1146,6 +1151,14 @@ const closeShift = async () => {
     const stock = prompt('Stok:', String(product.stock))
     if (stock === null) return
 
+    const categoryNames = categories.map(item => item.name)
+    const category = prompt(`Kategori produk (tersedia: ${categoryNames.join(', ')}):`, product.category)
+    if (category === null) return
+    if (!categoryNames.includes(category.trim())) {
+      alert('Kategori tidak ditemukan. Buat kategori terlebih dahulu melalui menu Kategori.')
+      return
+    }
+
     const parsedSell = Number(sellPrice)
     const parsedBuy = Number(buyPrice)
     const parsedStock = Number(stock)
@@ -1177,6 +1190,7 @@ const closeShift = async () => {
     await db.products.update(product.id, {
       name: name.trim(),
       barcode: barcode.trim(),
+      category: category.trim(),
       sellPrice: parsedSell,
       buyPrice: parsedBuy,
       stock: parsedStock
@@ -1210,12 +1224,47 @@ const closeShift = async () => {
     }
   }
 
+  const editCategory = async (category: Category) => {
+    if (!requireOwnerAccess()) return
+    if (category.id === undefined) return
+    const nextName = prompt('Ubah nama kategori:', category.name)
+    if (nextName === null) return
+    const trimmedName = nextName.trim()
+    if (!trimmedName) {
+      alert('Nama kategori tidak boleh kosong!')
+      return
+    }
+    if (trimmedName === category.name) return
+    const duplicate = await db.categories.where('name').equals(trimmedName).first()
+    if (duplicate) {
+      alert('Nama kategori sudah digunakan!')
+      return
+    }
+    await db.transaction('rw', db.categories, db.products, async () => {
+      await db.categories.update(category.id!, { name: trimmedName })
+      const linkedProducts = await db.products.where('category').equals(category.name).toArray()
+      await Promise.all(linkedProducts.map(product =>
+        db.products.update(product.id!, { category: trimmedName })
+      ))
+    })
+    await loadData()
+    showMessage('Nama kategori dan produk terkait berhasil diperbarui!')
+  }
+
   const deleteCategory = async (id?: number) => {
-    if (!requireOwnerAccess()) return;
+    if (!requireOwnerAccess()) return
     if (id === undefined) return
-    if (!confirm('Hapus kategori ini?')) return
+    const category = categories.find(item => item.id === id)
+    if (!category) return
+    const linkedCount = products.filter(product => product.category === category.name).length
+    if (linkedCount > 0) {
+      alert(`Kategori "${category.name}" masih digunakan oleh ${linkedCount} produk. Pindahkan produk ke kategori lain terlebih dahulu.`)
+      return
+    }
+    if (!confirm(`Hapus kategori "${category.name}"?`)) return
     await db.categories.delete(id)
     await loadData()
+    showMessage('Kategori berhasil dihapus!')
   }
 
   const saveSupplier = async () => {
@@ -2851,7 +2900,12 @@ if (!isLogin || !currentUser) {
             {activeMenu === 'Produk' && (
               <div className="space-y-5">
                 <div className="rounded-xl bg-white p-5 shadow-sm">
-                  <h3 className="mb-4 font-bold">Tambah Produk</h3>
+                  <h3 className="mb-2 font-bold">Tambah Produk</h3>
+                  {categories.length === 0 && (
+                    <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+                      Buat kategori terlebih dahulu di menu Kategori sebelum menambahkan produk.
+                    </p>
+                  )}
                   <div className="grid gap-3 md:grid-cols-3">
                     <input
                       placeholder="Barcode"
@@ -2874,16 +2928,15 @@ if (!isLogin || !currentUser) {
                       onChange={e => setProductForm({
                         ...productForm, category: e.target.value
                       })}
-                      className="rounded-lg border p-3"
+                      disabled={categories.length === 0}
+                      className="rounded-lg border p-3 disabled:bg-slate-100"
                     >
+                      <option value="">Pilih kategori produk</option>
                       {categories.map(category => (
                         <option key={category.id} value={category.name}>
                           {category.name}
                         </option>
                       ))}
-                      {categories.length === 0 && (
-                        <option value="Makanan">Makanan</option>
-                      )}
                     </select>
                     <input
                       type="number"
@@ -3002,20 +3055,28 @@ if (!isLogin || !currentUser) {
                   </button>
                 </div>
                 <div className="space-y-2">
-                  {categories.map(category => (
-                    <div
-                      key={category.id}
-                      className="flex items-center justify-between rounded-lg border p-4"
-                    >
-                      <span>{category.name}</span>
-                      <button
-                        onClick={() => deleteCategory(category.id)}
-                        className="text-red-600"
+                  {categories.map(category => {
+                    const linkedCount = products.filter(product => product.category === category.name).length
+                    return (
+                      <div
+                        key={category.id}
+                        className="flex items-center justify-between rounded-lg border p-4"
                       >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  ))}
+                        <div>
+                          <p className="font-medium">{category.name}</p>
+                          <p className="text-xs text-slate-500">{linkedCount} produk terhubung</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <button onClick={() => void editCategory(category)} className="text-blue-600" title="Ubah nama kategori">
+                            <Pencil size={18} />
+                          </button>
+                          <button onClick={() => void deleteCategory(category.id)} className="text-red-600" title="Hapus kategori">
+                            <Trash2 size={18} />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             )}
